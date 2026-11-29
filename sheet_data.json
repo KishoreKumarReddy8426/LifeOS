@@ -23893,7 +23893,7 @@
       "Hours": "0 Hours 18 Minutes",
       "Entertainment Min": 108.0,
       "Entertainment Hours": "1h 48m",
-      "Movie Name": "Perfect Liars (Perfectos mentirosos)",
+      "Movie Name": "Perfectos mentirosos (Perfect Liars)",
       "Language": "English",
       "Year": 2026.0,
       "Unnamed: 11": ""
@@ -23961,11 +23961,11 @@
       "Podcast Episode": "Episode-311",
       "Minutes": 23.0,
       "Hours": "0 Hours 23 Minutes",
-      "Entertainment Min": 0.0,
-      "Entertainment Hours": "0h 0m",
-      "Movie Name": "",
-      "Language": "",
-      "Year": "",
+      "Entertainment Min": 44.0,
+      "Entertainment Hours": "0h 44m",
+      "Movie Name": "Operation Arctic Cure",
+      "Language": "English",
+      "Year": 2024.0,
       "Unnamed: 11": ""
     },
     {
@@ -24007,6 +24007,20 @@
       "Entertainment Hours": "2h 30m",
       "Movie Name": "Aadarsha Kutumbam House No: 47 - AK 47",
       "Language": "Telugu",
+      "Year": 2026.0,
+      "Unnamed: 11": ""
+    },
+    {
+      "Date": "2026-11-29",
+      "Podcast Host": "",
+      "Podcast Name": "",
+      "Podcast Episode": "",
+      "Minutes": "",
+      "Hours": "",
+      "Entertainment Min": 106.0,
+      "Entertainment Hours": "1h 46m",
+      "Movie Name": "El niño (The Child)",
+      "Language": "English",
       "Year": 2026.0,
       "Unnamed: 11": ""
     }
