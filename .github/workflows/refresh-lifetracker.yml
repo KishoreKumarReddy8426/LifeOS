@@ -7,7 +7,7 @@ on:
       - ".github/workflows/refresh-lifetracker.yml"
       - "scripts/export_sheets.py"
   schedule:
-    - cron: "0 */4 * * *"
+    - cron: "30 2,6,10,14,18,22 * * *"
 permissions:
   contents: write
 jobs:
