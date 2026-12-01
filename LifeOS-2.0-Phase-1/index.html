@@ -43,9 +43,10 @@ const TRACKING_START=new Date(2026,6,1);
 function renderExerciseTable(){
  const records=originalFiltered('exercise').filter(r=>Object.keys(r).some(k=>String(r[k]??'').trim()!==''));
  const host=$('exerciseTable');
+ if(!host)return;
  if(!records.length){host.innerHTML='<div class="empty">No exercise records for this filter.</div>';return}
  const keys=[...new Set(records.flatMap(r=>Object.keys(r)))];
- const escapeHtml=v=>String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));
+ const escapeHtml=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
  const ordered=[...records].sort((a,b)=>(date(b)?.getTime()||0)-(date(a)?.getTime()||0));
  host.innerHTML='<table><thead><tr>'+keys.map(k=>'<th>'+escapeHtml(k)+'</th>').join('')+'</tr></thead><tbody>'+ordered.map(r=>'<tr>'+keys.map(k=>'<td>'+escapeHtml(r[k]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }
