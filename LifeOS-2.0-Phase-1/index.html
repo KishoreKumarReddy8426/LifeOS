@@ -67,7 +67,7 @@ function exerciseDurationMinutes(r){
  const duration=pick('Duration');
  if(duration!==''&&duration!==null&&duration!==undefined){
   if(Number.isFinite(Number(duration)))return Number(duration);
-  const m=String(duration).match(/([0-9]+(?:\\.[0-9]+)?)\\s*(h|hr|hrs|hour|hours|min|mins|minute|minutes|sec|secs|second|seconds)?/i);
+  const m=String(duration).match(/([0-9]+(?:\.[0-9]+)?)\s*(h|hr|hrs|hour|hours|min|mins|minute|minutes|sec|secs|second|seconds)?/i);
   if(m){const v=Number(m[1]),u=(m[2]||'min').toLowerCase();return /^(h|hr|hrs|hour|hours)$/.test(u)?v*60:/^(sec|secs|second|seconds)$/.test(u)?v/60:v}
  }
  return 0;
@@ -102,8 +102,19 @@ function renderExerciseDashboard(){
  const dayLabels=[],dayValues=[];for(let i=0;i<30;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');dayLabels.push(key.slice(5));dayValues.push(Math.round((dailyMap.get(key)||0)*100)/100)}
  chart('exerciseDailyChart','line',dayLabels,[{label:'Workout duration (min)',data:dayValues}]);
  const activeByDay=new Map();all.filter(r=>{const d=date(r);return d&&d.getFullYear()===year}).forEach(r=>{const d=date(r),key=d.toDateString();activeByDay.set(key,(activeByDay.get(key)||0)+exerciseDurationMinutes(r))});
- const activeDays=activeByDay.size,months=[];for(let m=0;m<12;m++){const first=new Date(year,m,1),count=new Date(year,m+1,0).getDate(),cells=['<div class="monthLabel">'+first.toLocaleString(undefined,{month:'long'})+'</div>'];for(let x=0;x<first.getDay();x++)cells.push('<div class="day empty"></div>');for(let d=1;d<=count;d++){const dt=new Date(year,m,d),v=activeByDay.get(dt.toDateString())||0,opacity=v?Math.min(.95,.3+v/60):0;cells.push('<div class="day '+(v?'active':'')+'" title="'+dt.toDateString()+': '+Math.round(v)+' min" style="'+(v?'opacity:'+opacity:'')+'"></div>')}months.push(cells.join(''))}
- $('exerciseCalendar').innerHTML=months.join('');$('exerciseCalendarSummary').textContent=year+': '+activeDays+' workout days out of '+((new Date(year,11,31)-new Date(year,0,1))/86400000)+' days';
+ const safeYear=Number.isFinite(Number(year))&&Number(year)>1900?Number(year):new Date().getFullYear();
+ const activeDays=activeByDay.size,months=[];
+ for(let m=0;m<12;m++){
+  const first=new Date(safeYear,m,1),count=new Date(safeYear,m+1,0).getDate();
+  const cells=['<div class="monthLabel">'+first.toLocaleString(undefined,{month:'long'})+'</div>'];
+  for(let x=0;x<first.getDay();x++)cells.push('<div class="day empty"></div>');
+  for(let d=1;d<=count;d++){
+   const dt=new Date(safeYear,m,d),v=activeByDay.get(dt.toDateString())||0,opacity=v?Math.min(.95,.3+v/60):0;
+   cells.push('<div class="day '+(v?'active':'')+'" title="'+dt.toDateString()+': '+Math.round(v)+' min" style="'+(v?'opacity:'+opacity:'')+'"></div>');
+  }
+  months.push(cells.join(''));
+ }
+ $('exerciseCalendar').innerHTML=months.join('');$('exerciseCalendarSummary').textContent=safeYear+': '+activeDays+' workout days out of '+((new Date(safeYear,11,31)-new Date(safeYear,0,1))/86400000)+' days';
  renderExerciseTable(records);
 }
 function metricValue(r,k){
