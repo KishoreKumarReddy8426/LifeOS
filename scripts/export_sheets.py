@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 SHEET_ID = "1NHnUz-DlmzCaFZFxY2b29feXY3jLSrZ9YbhMt0wBHpo"
-SHEETS = {"daily":"Daily Tracker","study":"Study Tracker","podcast":"Podcast Tracker","health":"Health Tracker"}
+SHEETS = {"daily":"Daily Tracker","study":"Study Tracker","podcast":"Podcast Tracker","health":"Health Tracker","exercise":"Exercise Tracker"}
 OUTPUT = Path(__file__).resolve().parent.parent / "sheet_data.json"
 
 def load_sheet(sheet_name):
