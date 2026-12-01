@@ -106,7 +106,7 @@ function renderExerciseDashboard(){
  chart('exerciseMonthlyChart','bar',['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],[{label:'Workout duration (min)',data:monthly.map(x=>Math.round(x*100)/100)}]);
  const activeByDay=new Map();all.filter(r=>{const d=date(r);return d&&d.getFullYear()===year}).forEach(r=>{const d=date(r),key=d.toDateString();activeByDay.set(key,(activeByDay.get(key)||0)+exerciseDurationMinutes(r))});
  const activeDays=activeByDay.size,months=[];for(let m=0;m<12;m++){const first=new Date(year,m,1),count=new Date(year,m+1,0).getDate(),cells=['<div class="monthLabel">'+first.toLocaleString(undefined,{month:'long'})+'</div>'];for(let x=0;x<first.getDay();x++)cells.push('<div class="day empty"></div>');for(let d=1;d<=count;d++){const dt=new Date(year,m,d),v=activeByDay.get(dt.toDateString())||0,opacity=v?Math.min(.95,.3+v/60):0;cells.push('<div class="day '+(v?'active':'')+'" title="'+dt.toDateString()+': '+Math.round(v)+' min" style="'+(v?'opacity:'+opacity:'')+'"></div>')}months.push(cells.join(''))}
- $('exerciseCalendar').innerHTML=months.join('');$('exerciseCalendarSummary').textContent=year+': '+activeDays+' workout days out of '+(new Date(year,11,31)-new Date(year,0,1))/86400000+' days';
+ $('exerciseCalendar').innerHTML=months.join('');$('exerciseCalendarSummary').textContent=year+': '+activeDays+' workout days out of '+((new Date(year,11,31)-new Date(year,0,1))/86400000)+' days';
  renderExerciseTable(records);
 }
 function metricValue(r,k){
