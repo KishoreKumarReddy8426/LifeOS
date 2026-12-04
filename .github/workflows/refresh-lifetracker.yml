@@ -1,4 +1,4 @@
-name: Refresh LifeTracker data
+name: Refresh sanitized LifeOS data
 on:
   workflow_dispatch:
   push:
@@ -6,28 +6,36 @@ on:
     paths:
       - ".github/workflows/refresh-lifetracker.yml"
       - "scripts/export_sheets.py"
+      - "requirements.txt"
   schedule:
     - cron: "30 2,6,10,14,18,22 * * *"
 permissions:
-  contents: write
+  contents: read
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pandas
-      - run: python scripts/export_sheets.py
-      - name: Commit refreshed data
+          cache: "pip"
+      - name: Install pinned dependencies
+        run: pip install -r requirements.txt
+      - name: Export sanitized data from private Google Sheet
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: python scripts/export_sheets.py
+      - name: Commit refreshed public feed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add sheet_data.json
           if git diff --cached --quiet; then
-            echo "No tracker changes."
+            echo "No public data changes."
           else
-            git commit -m "Refresh LifeTracker sheet data"
+            git commit -m "Refresh sanitized LifeOS public data"
             git push
           fi
