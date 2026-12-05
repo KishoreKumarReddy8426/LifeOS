@@ -14331,8 +14331,8 @@
       "Topic": "Data Ingestion in Excel",
       "Minutes": 106.0,
       "Hours": "1 Hours 46 Minutes",
-      "Article / Blogs": "",
-      "Hours.1": "0 Hours 0 Minutes"
+      "Article / Blogs": 5.0,
+      "Hours.1": "0 Hours 5 Minutes"
     },
     {
       "Date": "2026-11-29",
@@ -14340,8 +14340,8 @@
       "Topic": "Data Ingestion in Iphone",
       "Minutes": 44.0,
       "Hours": "0 Hours 44 Minutes",
-      "Article / Blogs": "",
-      "Hours.1": "0 Hours 0 Minutes"
+      "Article / Blogs": 20.0,
+      "Hours.1": "0 Hours 20 Minutes"
     },
     {
       "Date": "2026-11-30",
@@ -14349,6 +14349,51 @@
       "Topic": "Commit changes",
       "Minutes": 150.0,
       "Hours": "2 Hours 30 Minutes",
+      "Article / Blogs": 7.0,
+      "Hours.1": "0 Hours 7 Minutes"
+    },
+    {
+      "Date": "2026-12-01",
+      "Category": "Data Ingestion",
+      "Topic": "Data Ingestion in Iphone",
+      "Minutes": 45.0,
+      "Hours": "0 Hours 45 Minutes",
+      "Article / Blogs": 21.0,
+      "Hours.1": "0 Hours 21 Minutes"
+    },
+    {
+      "Date": "2026-12-02",
+      "Category": "Data Ingestion",
+      "Topic": "Data Ingestion in Iphone",
+      "Minutes": 45.0,
+      "Hours": "0 Hours 45 Minutes",
+      "Article / Blogs": 22.0,
+      "Hours.1": "0 Hours 22 Minutes"
+    },
+    {
+      "Date": "2026-12-03",
+      "Category": "GIT HUB",
+      "Topic": "Commit changes",
+      "Minutes": 150.0,
+      "Hours": "2 Hours 30 Minutes",
+      "Article / Blogs": 61.0,
+      "Hours.1": "1 Hours 1 Minutes"
+    },
+    {
+      "Date": "2026-12-04",
+      "Category": "GIT HUB",
+      "Topic": "Commit changes",
+      "Minutes": 150.0,
+      "Hours": "2 Hours 30 Minutes",
+      "Article / Blogs": 62.0,
+      "Hours.1": "1 Hours 2 Minutes"
+    },
+    {
+      "Date": "2026-12-05",
+      "Category": "",
+      "Topic": "",
+      "Minutes": "",
+      "Hours": "",
       "Article / Blogs": "",
       "Hours.1": "0 Hours 0 Minutes"
     }
@@ -21921,11 +21966,11 @@
       "Podcast Episode": "Episode-165",
       "Minutes": 22.0,
       "Hours": "0 Hours 22 Minutes",
-      "Entertainment Min": 0.0,
-      "Entertainment Hours": "0h 0m",
-      "Movie Name": "",
-      "Language": "",
-      "Year": "",
+      "Entertainment Min": 14.0,
+      "Entertainment Hours": "0h 14m",
+      "Movie Name": "Wander to Wonder",
+      "Language": "English",
+      "Year": 2023.0,
       "Unnamed: 11": ""
     },
     {
@@ -21935,11 +21980,11 @@
       "Podcast Episode": "Episode-166",
       "Minutes": 19.0,
       "Hours": "0 Hours 19 Minutes",
-      "Entertainment Min": 0.0,
-      "Entertainment Hours": "0h 0m",
-      "Movie Name": "",
-      "Language": "",
-      "Year": "",
+      "Entertainment Min": 15.0,
+      "Entertainment Hours": "0h 15m",
+      "Movie Name": "Trapped",
+      "Language": "English",
+      "Year": 2024.0,
       "Unnamed: 11": ""
     },
     {
@@ -21949,11 +21994,11 @@
       "Podcast Episode": "Episode-167",
       "Minutes": 21.0,
       "Hours": "0 Hours 21 Minutes",
-      "Entertainment Min": 0.0,
-      "Entertainment Hours": "0h 0m",
-      "Movie Name": "",
-      "Language": "",
-      "Year": "",
+      "Entertainment Min": 11.0,
+      "Entertainment Hours": "0h 11m",
+      "Movie Name": "Tennis, Oranges",
+      "Language": "English",
+      "Year": 2024.0,
       "Unnamed: 11": ""
     },
     {
@@ -24189,6 +24234,20 @@
       "Podcast Episode": "Episode-324",
       "Minutes": 23.0,
       "Hours": "0 Hours 23 Minutes",
+      "Entertainment Min": "",
+      "Entertainment Hours": "",
+      "Movie Name": "",
+      "Language": "",
+      "Year": "",
+      "Unnamed: 11": ""
+    },
+    {
+      "Date": "2026-12-05",
+      "Podcast Host": "Matt Abrahams",
+      "Podcast Name": "Think Fast Talk Smart",
+      "Podcast Episode": "Episode-325",
+      "Minutes": 20.0,
+      "Hours": "0 Hours 20 Minutes",
       "Entertainment Min": "",
       "Entertainment Hours": "",
       "Movie Name": "",
@@ -40323,6 +40382,52 @@
     },
     {
       "Date": "2026-12-03",
+      "Water (ML)": 4000.0,
+      "Water (L)": 4.0,
+      "Steps": 13940.0,
+      "Distance KM": 9.96,
+      "Stairs Climbed": 14.0,
+      "Unnamed: 6": "",
+      "Unnamed: 7": "",
+      "Unnamed: 8": "",
+      "Unnamed: 9": "",
+      "Unnamed: 10": "",
+      "Unnamed: 11": "",
+      "Unnamed: 12": "",
+      "Unnamed: 13": "",
+      "Unnamed: 14": "",
+      "Unnamed: 15": "",
+      "Unnamed: 16": "",
+      "Unnamed: 17": "",
+      "Unnamed: 18": "",
+      "Unnamed: 19": "",
+      "Unnamed: 20": ""
+    },
+    {
+      "Date": "2026-12-04",
+      "Water (ML)": 4000.0,
+      "Water (L)": 4.0,
+      "Steps": 13703.0,
+      "Distance KM": 9.75,
+      "Stairs Climbed": 16.0,
+      "Unnamed: 6": "",
+      "Unnamed: 7": "",
+      "Unnamed: 8": "",
+      "Unnamed: 9": "",
+      "Unnamed: 10": "",
+      "Unnamed: 11": "",
+      "Unnamed: 12": "",
+      "Unnamed: 13": "",
+      "Unnamed: 14": "",
+      "Unnamed: 15": "",
+      "Unnamed: 16": "",
+      "Unnamed: 17": "",
+      "Unnamed: 18": "",
+      "Unnamed: 19": "",
+      "Unnamed: 20": ""
+    },
+    {
+      "Date": "2026-12-05",
       "Water (ML)": 4000.0,
       "Water (L)": 4.0,
       "Steps": "",
