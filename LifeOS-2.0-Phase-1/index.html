@@ -393,7 +393,7 @@ function entertainmentRows(){
   return has('Movie Name')||has('Entertainment Min')||has('Entertainment Minutes')||has('Entertainment Hours');
  });
  let local=[];try{local=JSON.parse(localStorage.getItem('lifeos2.entertainment')||'[]')}catch(e){}
- return base.map(r=>({movie:String(r['Movie Name']||'').trim(),hours:metricValue(r,'entertainment'),year:String(r.Year||r['Unnamed: 10']||''),language:String(r.Language||'').trim(),date:date(r),source:'sheet'})).filter(x=>x.movie||x.hours>0).concat(local.filter(x=>x.movie).map((x,i)=>({...x,source:'local',localIndex:i})));
+ return base.map(r=>({movie:String(r['Movie Name']||'').trim(),hours:metricValue(r,'entertainment'),year:String(r.Year||r['Unnamed: 10']||''),language:String(r.Language||'').trim(),format:String(r.Format||r.Type||r['Content Type']||(r['Movie Name']?'Movie':'')).trim(),date:date(r),source:'sheet'})).filter(x=>x.movie||x.hours>0).concat(local.filter(x=>x.movie).map((x,i)=>({...x,source:'local',localIndex:i})));
 }
 function entDuration(h){if(h==null||!Number.isFinite(Number(h)))return '—';let m=Math.round(Number(h)*60);return Math.floor(m/60)+'h '+String(m%60)+'m'}
 function entBars(id,items){
