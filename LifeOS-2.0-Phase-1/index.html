@@ -38,7 +38,7 @@
  <div class="panel"><h2>Runtime buckets</h2><div id="entBuckets"></div></div>
 </div>
 <div class="panel"><h2>Entertainment trend</h2><div class="chartbox"><canvas id="entChart"></canvas></div></div>
-<div class="panel"><h2>Entertainment Tracker</h2><div class="tableTools"><input id="entSearch" placeholder="Search movies..." aria-label="Search movies"><select id="entLanguageFilter"><option value="">All languages</option></select></div><div class="tablewrap" id="entTable"></div></div>
+<div class="panel"><h2>Entertainment Tracker</h2><div class="tableTools"><input id="entSearch" placeholder="Search movies..." aria-label="Search movies"><select id="entLanguageFilter"><option value="">All languages</option></select><select id="entFormatFilter" aria-label="Filter by format"><option value="">All formats</option></select><select id="entPeriodView" aria-label="Period / X-Axis View"><option>Year</option><option>Quarter</option><option>Month</option><option>All-time</option></select><button type="button" id="entPeriodClear">Clear period selection</button></div><div class="panel" style="margin:0 0 12px"><h2>Period / X-Axis View</h2><p class="muted">Select a period row to cross-filter the movie catalog below.</p><div class="tablewrap" id="entPeriodTable"></div></div><div class="tablewrap" id="entTable"></div></div>
 </section>
 <section id="health" class="section"><div class="cards" id="healthKpis"></div><div class="panel"><h2>Health Tracker · Trend</h2><div id="healthChips" class="chips"></div><div class="chartbox"><canvas id="healthChart"></canvas></div></div><div class="panel"><h2>Health Tracker · Table</h2><div class="tablewrap" id="healthTable"></div></div></section>
 <p class="muted">Daily, weekly, monthly, quarterly, half-yearly and yearly grouping applies to charts and tables. Grand Total is calculated from all filtered source records.</p>
@@ -419,25 +419,30 @@ function entStackedChart(groups){
 }
 
  
+let entPeriodSelection='';
 function renderEntertainment(){
  const rs=entertainmentRows(),movies=rs.filter(x=>x.movie),total=rs.reduce((a,x)=>a+(x.hours||0),0),avg=movies.length?total/movies.length:0;
  const langs=new Map(),decades=new Map(),buckets=new Map([['Under 2h',0],['2h–2h 30m',0],['2h 30m+',0]]);
  movies.forEach(x=>{let l=x.language||'Unknown';langs.set(l,(langs.get(l)||0)+1);let y=parseInt(x.year,10);if(y){let d=Math.floor(y/10)*10+'s';decades.set(d,(decades.get(d)||0)+1)}if(x.hours!=null){let b=x.hours<2?'Under 2h':x.hours<=2.5?'2h–2h 30m':'2h 30m+';buckets.set(b,(buckets.get(b)||0)+1)}});
  const longest=[...movies].sort((a,b)=>(b.hours||0)-(a.hours||0))[0];
  $('entKpis').innerHTML=[['MOVIES',movies.length],['TOTAL WATCH TIME',entDuration(total)],['AVERAGE RUNTIME',entDuration(avg)],['LANGUAGES',langs.size],['LONGEST',longest?longest.movie+' · '+entDuration(longest.hours):'—']].map(([a,b])=>'<div class="card entStat"><div class="metric">'+a+'</div><div class="value">'+b+'</div></div>').join('');
- entBars('entLanguages',[...langs].sort((a,b)=>b[1]-a[1]));
- entBars('entDecades',[...decades].sort((a,b)=>a[0].localeCompare(b[0])));
- entBars('entBuckets',[...buckets].filter(x=>x[1]));
+ entBars('entLanguages',[...langs].sort((a,b)=>b[1]-a[1]));entBars('entDecades',[...decades].sort((a,b)=>a[0].localeCompare(b[0])));entBars('entBuckets',[...buckets].filter(x=>x[1]));
  const sel=$('entLanguageFilter'),keep=sel.value;sel.innerHTML='<option value="">All languages</option>'+[...langs.keys()].sort().map(x=>'<option>'+x+'</option>').join('');sel.value=keep;
- const search=($('entSearch').value||'').toLowerCase(),lang=sel.value;
- const shown=movies.filter(x=>(!lang||x.language===lang)&&[x.movie,x.language,x.year].join(' ').toLowerCase().includes(search));
- $('entTable').innerHTML=shown.length?'<table><thead><tr><th>MOVIE</th><th>RUNTIME</th><th>YEAR</th><th>LANGUAGE</th><th>Movie Name (COUNT)</th><th>Language (COUNTD)</th><th>Year (COUNTD)</th></tr></thead><tbody>'+shown.map(x=>'<tr><td>'+x.movie+'</td><td>'+entDuration(x.hours)+'</td><td>'+x.year+'</td><td>'+x.language+'</td><td>1</td><td>'+(x.language?1:0)+'</td><td>'+(x.year?1:0)+'</td></tr>').join('')+'</tbody><tfoot><tr><td>Grand Total</td><td>'+entDuration(shown.reduce((a,x)=>a+(x.hours||0),0))+'</td><td></td><td></td><td>'+shown.filter(x=>x.movie).length+'</td><td>'+new Set(shown.map(x=>x.language).filter(Boolean)).size+'</td><td>'+new Set(shown.map(x=>x.year).filter(Boolean)).size+'</td></tr></tfoot></table>':'<div class="empty">No entertainment records for this filter.</div>';
- const byMonth=bucket(rs.filter(x=>x.date),$('period').value);
- 
-//Stacked bars by language end point
- entStackedChart(byMonth);
-
+ const fmt=$('entFormatFilter'),formatKeep=fmt.value,formats=[...new Set(movies.map(x=>String(x.format||x.type||'').trim()).filter(Boolean))].sort();fmt.innerHTML='<option value="">All formats</option>'+formats.map(x=>'<option>'+x+'</option>').join('');fmt.value=formatKeep;
+ const search=($('entSearch').value||'').toLowerCase(),lang=sel.value,format=fmt.value,view=$('entPeriodView').value;
+ const periodKey=x=>{const d=x.date instanceof Date&&!isNaN(x.date)?x.date:null;const y=String(x.year|| (d?d.getFullYear():'Unknown'));if(view==='All-time')return 'All-time';if(view==='Year')return y;if(!d){return view==='Quarter'?(y+' · Unknown quarter'):(y+' · Unknown month')}if(view==='Quarter')return y+' · Q'+(Math.floor(d.getMonth()/3)+1);return y+' · '+d.toLocaleString(undefined,{month:'long'})};
+ const base=movies.filter(x=>(!lang||x.language===lang)&&(!format||String(x.format||x.type||'').trim()===format)&&[x.movie,x.language,x.year,x.format,x.type].join(' ').toLowerCase().includes(search));
+ const periodGroups=new Map();base.forEach(x=>{const k=periodKey(x);if(!periodGroups.has(k))periodGroups.set(k,[]);periodGroups.get(k).push(x)});
+ const keys=[...periodGroups.keys()].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ $('entPeriodTable').innerHTML=keys.length?'<table><thead><tr><th>PERIOD</th><th>Movie Name (COUNT)</th><th>Language (COUNTD)</th><th>Year (COUNTD)</th></tr></thead><tbody>'+keys.map(k=>{const a=periodGroups.get(k),active=entPeriodSelection===k;return '<tr data-period="'+k.replace(/"/g,'&quot;')+'" style="cursor:pointer;'+(active?'background:color-mix(in srgb,var(--accent) 22%,transparent)':'')+'"><td>'+k+(active?' ✓':'')+'</td><td>'+a.length+'</td><td>'+new Set(a.map(x=>x.language).filter(Boolean)).size+'</td><td>'+new Set(a.map(x=>x.year).filter(Boolean)).size+'</td></tr>'}).join('')+'</tbody><tfoot><tr><td>Grand Total</td><td>'+base.length+'</td><td>'+new Set(base.map(x=>x.language).filter(Boolean)).size+'</td><td>'+new Set(base.map(x=>x.year).filter(Boolean)).size+'</td></tr></tfoot></table>':'<div class="empty">No periods for this filter.</div>';
+ $('entPeriodTable').querySelectorAll('tbody tr[data-period]').forEach(tr=>tr.addEventListener('click',()=>{entPeriodSelection=entPeriodSelection===tr.dataset.period?'':tr.dataset.period;renderEntertainment()}));
+ const shown=base.filter(x=>!entPeriodSelection||periodKey(x)===entPeriodSelection);
+ $('entTable').innerHTML=shown.length?'<table><thead><tr><th>MOVIE</th><th>RUNTIME</th><th>YEAR</th><th>LANGUAGE</th><th>FORMAT</th></tr></thead><tbody>'+shown.map(x=>'<tr><td>'+x.movie+'</td><td>'+entDuration(x.hours)+'</td><td>'+x.year+'</td><td>'+x.language+'</td><td>'+(x.format||x.type||'—')+'</td></tr>').join('')+'</tbody><tfoot><tr><td>Grand Total</td><td>'+entDuration(shown.reduce((a,x)=>a+(x.hours||0),0))+'</td><td></td><td></td><td>'+shown.length+' titles</td></tr></tfoot></table>':'<div class="empty">No entertainment records for this filter.</div>';
+ const byMonth=bucket(rs.filter(x=>x.date),$('period').value);entStackedChart(byMonth);
 }
+$('entPeriodClear').onclick=()=>{entPeriodSelection='';renderEntertainment()};
+$('entPeriodView').onchange=()=>{entPeriodSelection='';renderEntertainment()};
+$('entFormatFilter').onchange=renderEntertainment;
 
 $('entSearch').oninput=renderEntertainment;$('entLanguageFilter').onchange=renderEntertainment;
 
