@@ -31,20 +31,19 @@
 <section id="study" class="section"><div class="panel"><h2>Study Tracker · Trend</h2><div id="studyChips" class="chips"></div><div class="chartbox"><canvas id="studyChart"></canvas></div></div><div class="panel"><h2>Study Tracker · Table</h2><div class="tablewrap" id="studyTable"></div></div></section>
 <section id="podcast" class="section"><div class="cards" id="podcastKpis"></div><div class="panel"><h2>Podcast Listening Trend</h2><div id="podcastChips" class="chips"></div><div class="chartbox"><canvas id="podcastChart"></canvas></div></div><div class="panel"><h2>Monthly Listening Summary</h2><p class="muted">Monthly totals and numeric grand total. Episode-level details are listed separately below.</p><div class="tablewrap" id="podcastTable"></div></div><div class="panel"><h2>Podcast Episode Details</h2><p class="muted">One row per recorded episode for easier reading and PDF reporting.</p><div class="tablewrap" id="podcastDetails"></div></div></section>
 <section id="entertainment" class="section">
+<div class="cards" id="entKpis"></div>
 <div class="cards" id="entFormatCards"></div>
 <div class="charts">
  <div class="panel"><h2>Industry / Origin</h2><div id="entIndustrySummary" class="chips"></div></div>
  <div class="panel"><h2>Format</h2><div id="entFormatSummary" class="chips"></div></div>
 </div>
-<div class="panel"><h2>Entertainment Formats</h2><div class="chartbox"><canvas id="entFormatChart"></canvas></div></div>
-<div class="cards" id="entKpis"></div>
 <div class="charts" id="entInsights">
  <div class="panel"><h2>By language</h2><div id="entLanguages"></div></div>
  <div class="panel"><h2>By decade</h2><div id="entDecades"></div></div>
  <div class="panel"><h2>Runtime buckets</h2><div id="entBuckets"></div></div>
 </div>
 <div class="panel"><h2>Entertainment trend</h2><div class="chartbox"><canvas id="entChart"></canvas></div></div>
-<div class="panel"><h2>Entertainment Tracker</h2><div class="tableTools"><input id="entSearch" placeholder="Search movies..." aria-label="Search movies"><select id="entLanguageFilter"><option value="">All languages</option></select><select id="entFormatFilter" aria-label="Filter by format"><option value="">All formats</option></select></div><div class="tablewrap" id="entTable"></div></div>
+<div class="panel"><h2>Entertainment Tracker</h2><div class="tableTools"><input id="entSearch" placeholder="Search movies..." aria-label="Search movies"><select id="entLanguageFilter"><option value="">All languages</option></select><select id="entIndustryFilter" aria-label="Filter by Industry / Origin"><option value="">All Industry / Origin</option></select><select id="entFormatFilter" aria-label="Filter by format"><option value="">All formats</option></select></div><div class="tablewrap" id="entTable"></div></div>
 </section>
 <section id="health" class="section"><div class="cards" id="healthKpis"></div><div class="panel"><h2>Health Tracker · Trend</h2><div id="healthChips" class="chips"></div><div class="chartbox"><canvas id="healthChart"></canvas></div></div><div class="panel"><h2>Health Tracker · Table</h2><div class="tablewrap" id="healthTable"></div></div></section>
 <p class="muted">Daily, weekly, monthly, quarterly, half-yearly and yearly grouping applies to charts and tables. Grand Total is calculated from all filtered source records.</p>
@@ -399,7 +398,7 @@ function entertainmentRows(){
   return has('Movie Name')||has('Entertainment Min')||has('Entertainment Minutes')||has('Entertainment Hours');
  });
  let local=[];try{local=JSON.parse(localStorage.getItem('lifeos2.entertainment')||'[]')}catch(e){}
- return base.map(r=>({movie:String(r['Movie Name']||'').trim(),hours:metricValue(r,'entertainment'),year:String(r.Year||r['Unnamed: 10']||''),language:String(r.Language||'').trim(),format:String(r.Format||r.Type||r['Content Type']||(r['Movie Name']?'Movie':'')).trim(),industry:String(r['Industry / Origin']||'').trim(),originalLanguage:String(r['Original Language']||'').trim(),date:date(r),source:'sheet'})).filter(x=>x.movie||x.hours>0).concat(local.filter(x=>x.movie).map((x,i)=>({...x,source:'local',localIndex:i})));
+ return base.map(r=>({movie:String(r['Movie Name']||'').trim(),hours:metricValue(r,'entertainment'),year:String(r.Year||r['Unnamed: 10']||''),language:String(r.Language||'').trim(),format:String(r.Format||r.Type||r['Content Type']||(r['Movie Name']?'Movie':'')).trim(),formatColumn:String(r.Format||'').trim(),industry:String(r['Industry / Origin']||'').trim(),originalLanguage:String(r['Original Language']||'').trim(),date:date(r),source:'sheet'})).filter(x=>x.movie||x.hours>0).concat(local.filter(x=>x.movie).map((x,i)=>({...x,source:'local',localIndex:i})));
 }
 function entDuration(h){if(h==null||!Number.isFinite(Number(h)))return '—';let m=Math.round(Number(h)*60);return Math.floor(m/60)+'h '+String(m%60)+'m'}
 function entBars(id,items){
@@ -434,20 +433,26 @@ function renderEntertainment(){
  const industries=countField('industry'),formatsFromSheet=countField('format');
  $('entIndustrySummary').innerHTML=industries.length?industries.map(([v,c])=>'<span class="chip">'+v+' · '+c+'</span>').join(''):'<span class="muted">No Industry / Origin values found in the Excel data.</span>';
  $('entFormatSummary').innerHTML=formatsFromSheet.length?formatsFromSheet.map(([v,c])=>'<span class="chip">'+v+' · '+c+'</span>').join(''):'<span class="muted">No Format values found in the Excel data.</span>';
- const franchiseCount=movies.filter(x=>String(x.format||'').toLowerCase().includes('franchise')).length;
- $('entFormatCards').innerHTML=[['Feature Films',420],['Short Films',54],['Web Series',9],['Documentaries',5],['Franchise',franchiseCount]].map(([label,value])=>'<div class="card"><div class="metric">'+label+'</div><div class="value">'+value+'</div></div>').join('');
- if(charts.entFormatChart){charts.entFormatChart.destroy()}
- if(typeof Chart!=='undefined'){const ctx=$('entFormatChart');charts.entFormatChart=new Chart(ctx,{type:'bar',data:{labels:['Feature Films','Short Films','Web Series','Documentaries','Franchise'],datasets:[{label:'Titles',data:[420,54,9,5,franchiseCount],backgroundColor:['#38bdf8','#a78bfa','#4ade80','#f59e0b','#f472b6'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:getComputedStyle(document.body).getPropertyValue('--text').trim()||'#edf4fc'},grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0,color:getComputedStyle(document.body).getPropertyValue('--muted').trim()||'#9aacc2'}}}}})}
+ const formatCounts=[
+  ['Feature Films',new Set(['feature film','feature films'])],
+  ['Short Films',new Set(['short film','short films'])],
+  ['Web Series',new Set(['web series'])],
+  ['Documentaries',new Set(['documentary','documentaries'])],
+  ['Franchise',new Set(['franchise','franchise film','franchise films'])]
+ ].map(([label,aliases])=>[label,rs.filter(x=>aliases.has(String(x.formatColumn||'').trim().toLowerCase())).length]);
+ $('entFormatCards').innerHTML=formatCounts.map(([label,value])=>'<div class="card"><div class="metric">'+label+'</div><div class="value">'+value+'</div></div>').join('');
  $('entKpis').innerHTML=[['MOVIES',movies.length],['TOTAL WATCH TIME',entDuration(total)],['AVERAGE RUNTIME',entDuration(avg)],['LANGUAGES',langs.size],['LONGEST',longest?longest.movie+' · '+entDuration(longest.hours):'—']].map(([a,b])=>'<div class="card entStat"><div class="metric">'+a+'</div><div class="value">'+b+'</div></div>').join('');
  entBars('entLanguages',[...langs].sort((a,b)=>b[1]-a[1]));entBars('entDecades',[...decades].sort((a,b)=>a[0].localeCompare(b[0])));entBars('entBuckets',[...buckets].filter(x=>x[1]));
- const sel=$('entLanguageFilter'),keep=sel.value;sel.innerHTML='<option value="">All languages</option>'+[...langs.keys()].sort().map(x=>'<option>'+x+'</option>').join('');sel.value=keep;
- const fmt=$('entFormatFilter'),formatKeep=fmt.value,formats=[...new Set(movies.map(x=>String(x.format||x.type||'').trim()).filter(Boolean))].sort();fmt.innerHTML='<option value="">All formats</option>'+formats.map(x=>'<option>'+x+'</option>').join('');fmt.value=formatKeep;
- const search=($('entSearch').value||'').toLowerCase(),lang=sel.value,format=fmt.value;
- const shown=movies.filter(x=>(!lang||x.language===lang)&&(!format||String(x.format||x.type||'').trim()===format)&&[x.movie,x.language,x.year,x.format,x.type].join(' ').toLowerCase().includes(search));
- $('entTable').innerHTML=shown.length?'<table><thead><tr><th>MOVIE</th><th>RUNTIME</th><th>YEAR</th><th>LANGUAGE</th><th>FORMAT</th></tr></thead><tbody>'+shown.map(x=>'<tr><td>'+x.movie+'</td><td>'+entDuration(x.hours)+'</td><td>'+x.year+'</td><td>'+x.language+'</td><td>'+(x.format||x.type||'—')+'</td></tr>').join('')+'</tbody><tfoot><tr><td>Grand Total</td><td>'+entDuration(shown.reduce((a,x)=>a+(x.hours||0),0))+'</td><td></td><td></td><td>'+shown.length+' titles</td></tr></tfoot></table>':'<div class="empty">No entertainment records for this filter.</div>';
+ const sel=$('entLanguageFilter'),keep=sel.value;sel.innerHTML='<option value="">All languages</option>'+[...new Set(movies.map(x=>x.language).filter(Boolean))].sort().map(x=>'<option>'+x+'</option>').join('');sel.value=keep;
+ const ind=$('entIndustryFilter'),industryKeep=ind.value,industriesInRows=[...new Set(movies.map(x=>x.industry).filter(Boolean))].sort();ind.innerHTML='<option value="">All Industry / Origin</option>'+industriesInRows.map(x=>'<option>'+x+'</option>').join('');ind.value=industryKeep;
+ const fmt=$('entFormatFilter'),formatKeep=fmt.value,formats=[...new Set(movies.map(x=>x.formatColumn).filter(Boolean))].sort();fmt.innerHTML='<option value="">All formats</option>'+formats.map(x=>'<option>'+x+'</option>').join('');fmt.value=formatKeep;
+ const search=($('entSearch').value||'').toLowerCase(),lang=sel.value,industry=ind.value,format=fmt.value;
+ const shown=movies.filter(x=>(!lang||x.language===lang)&&(!industry||x.industry===industry)&&(!format||x.formatColumn===format)&&[x.movie,x.language,x.year,x.formatColumn,x.industry].join(' ').toLowerCase().includes(search));
+ $('entTable').innerHTML=shown.length?'<table><thead><tr><th>MOVIE</th><th>RUNTIME</th><th>YEAR</th><th>LANGUAGE</th><th>INDUSTRY / ORIGIN</th><th>FORMAT</th></tr></thead><tbody>'+shown.map(x=>'<tr><td>'+x.movie+'</td><td>'+entDuration(x.hours)+'</td><td>'+x.year+'</td><td>'+x.language+'</td><td>'+ (x.industry||'—') +'</td><td>'+(x.formatColumn||'—')+'</td></tr>').join('')+'</tbody><tfoot><tr><td>Grand Total</td><td>'+entDuration(shown.reduce((a,x)=>a+(x.hours||0),0))+'</td><td></td><td></td><td></td><td>'+shown.length+' titles</td></tr></tfoot></table>':'<div class="empty">No entertainment records for this filter.</div>';
  const byMonth=bucket(rs.filter(x=>x.date),$('period').value);entStackedChart(byMonth);
 }
 $('entFormatFilter').onchange=renderEntertainment;
+$('entIndustryFilter').onchange=renderEntertainment;
 
 $('entSearch').oninput=renderEntertainment;$('entLanguageFilter').onchange=renderEntertainment;
 
